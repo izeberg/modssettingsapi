@@ -1,5 +1,9 @@
 # CHANGELOG
 
+### 1.7.2
+
+- Fixed dropdown list going off the screen: it now opens upwards when there is not enough space below
+
 ### 1.7.1
 
 - Fixed view settings registration for WoT 2.4.1
