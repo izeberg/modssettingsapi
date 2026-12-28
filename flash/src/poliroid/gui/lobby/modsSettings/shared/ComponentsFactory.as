@@ -4,6 +4,7 @@
 	import flash.events.MouseEvent;
 	import flash.display.MovieClip;
 	import flash.display.DisplayObject;
+	import flash.geom.Point;
 	import flash.text.TextFieldAutoSize;
 	import scaleform.clik.controls.ButtonGroup;
 	import scaleform.clik.core.UIComponent;
@@ -26,6 +27,7 @@
 	import net.wg.gui.components.controls.StepSlider;
 	import net.wg.gui.components.controls.RadioButton;
 	import net.wg.gui.components.controls.RangeSlider;
+	import net.wg.gui.components.controls.events.DropdownMenuEvent;
 	import poliroid.gui.lobby.modsSettings.controls.ColorChoiceButton;
 	import poliroid.gui.lobby.modsSettings.controls.HotkeyControl;
 	import poliroid.gui.lobby.modsSettings.events.InteractiveEvent;
@@ -241,8 +243,19 @@
 
 			dropdown.handleScroll = false;
 			dropdown.addEventListener(ListEvent.INDEX_CHANGE, handleComponentEvent);
+			dropdown.addEventListener(DropdownMenuEvent.SHOW_DROP_DOWN, function(event:DropdownMenuEvent):void {
+				var dropdown:DropdownMenu = DropdownMenu(event.target);
+				var list:MovieClip = event.dropDownRef;
+				var globalPosY:Number = dropdown.localToGlobal(new Point()).y / App.appScale;
+				var downPosY:Number = globalPosY + dropdown.height + dropdown.menuOffset.top;
+				var upPosY:Number = globalPosY - list.height + dropdown.menuOffset.bottom;
+				var shouldOpenUpside:Boolean = downPosY + list.height > App.appHeight && upPosY >= 0;
+
+				dropdown.menuDirection = shouldOpenUpside ? 'up' : 'down';
+				list.y = int(shouldOpenUpside ? upPosY : downPosY);
+			});
 			dropdown['componentInspectorSetting'] = true;
-			dropdown.inspectableMenuOffset = {'top': -5, 'right': -6, 'bottom': 0, 'left': 3};
+			dropdown.inspectableMenuOffset = {'top': -5, 'right': -6, 'bottom': 4, 'left': 3};
 			dropdown['componentInspectorSetting'] = false;
 
 			if (componentConfig.hasOwnProperty('button'))
